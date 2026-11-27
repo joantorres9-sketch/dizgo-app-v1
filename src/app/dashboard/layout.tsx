@@ -15,6 +15,7 @@ const ITEMS_FIJOS = {
     { href: '/dashboard/admin', icon: '⚙️', label: 'Superadmin' },
     { href: '/dashboard/admin/accesos', icon: '🔐', label: 'Gestión de Accesos' },
     { href: '/dashboard/admin/empresa', icon: '🏢', label: 'Centro DIZGO' },
+    { href: '/dashboard/admin/asesorias', icon: '📅', label: 'Asesorías' },
   ],
 }
 
