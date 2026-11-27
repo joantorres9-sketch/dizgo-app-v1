@@ -100,7 +100,7 @@ export async function POST(req: NextRequest) {
       if (lead) {
         if (['nuevo', 'conversando'].includes(lead.etapa)) await supabase.from('crm_leads').update({ etapa: 'calificado' }).eq('id', lead.id)
       } else {
-        await supabase.from('crm_leads').insert({ nombre: nom, whatsapp: wa, interes: svc.interesCrm, etapa: 'calificado', ultimo_mensaje_at: new Date().toISOString() })
+        await supabase.from('crm_leads').insert({ nombre: nom, whatsapp: wa, email: mail || null, pais: fila.pais, interes: svc.interesCrm, etapa: 'calificado', ultimo_mensaje_at: new Date().toISOString() })
       }
     } catch (e) { console.error('No se pudo registrar la asesoría en el CRM:', e) }
 
