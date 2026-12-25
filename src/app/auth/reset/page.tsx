@@ -1,8 +1,9 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { canjearEnlace } from '@/lib/supabase/canjearEnlace'
 import { useTema } from '@/lib/tema'
 
 const inp: React.CSSProperties = { width:'100%', background:'#0D1E35', border:`1.5px solid #1E3050`, borderRadius:'8px', padding:'9px 12px', fontSize:'13px', color:'#E8EDF5', outline:'none', boxSizing:'border-box' }
@@ -12,20 +13,29 @@ const field: React.CSSProperties = { marginBottom:'12px' }
 export default function ResetPage() {
   const { T } = useTema()
   const router = useRouter()
+  // Se lee antes de crear el cliente, que borra ?code= de la URL al canjearlo.
+  const [code] = useState(() => typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('code'))
   const supabase = createClient()
 
   // El enlace del correo trae ?code=... (flujo PKCE) -- Supabase ya validó el token y emitió
   // este código de un solo uso; hay que canjearlo por una sesión real antes de poder cambiar la
-  // contraseña. Se hace acá (no en un route handler /auth/callback) porque esta es la única
-  // pantalla que necesita ese canje -- el resto del flujo de auth no lo usa.
+  // contraseña. Ver canjearEnlace para quién hace el canje.
   //
   // OJO: NO se valida con getSession() como respaldo -- si el navegador ya tenía una sesión
   // activa (usuario logueado en el dashboard), getSession() la devuelve igual aunque el enlace
   // de recuperación esté vencido/inválido, y el formulario se muestra por error (bug real
   // encontrado en producción: un enlace ya expirado por Supabase, con
   // error_code=otp_expired en la URL, dejaba pasar igual porque había sesión previa). La única
-  // prueba válida de que el enlace es correcto es un exchangeCodeForSession exitoso.
+  // prueba válida de que el enlace es correcto es un canje exitoso del código.
+  //
+  // Hay dos formatos de enlace, según la plantilla "Reset password" de Supabase:
+  //  - ?code=...        plantilla por defecto. Solo sirve en el navegador que lo pidió y el
+  //                     canje vence a los 5 minutos de pedirlo (flow_state_expired).
+  //  - ?token_hash=...  plantilla propia. Sirve en cualquier navegador y no se gasta al abrir la
+  //                     página: se verifica recién al guardar la contraseña.
   const [verificando, setVerificando] = useState(true)
+  const [tokenHash, setTokenHash] = useState<string | null>(null)
+  const tokenVerificado = useRef(false)
   const [enlaceValido, setEnlaceValido] = useState(false)
   const [motivoInvalido, setMotivoInvalido] = useState('')
 
@@ -47,13 +57,20 @@ export default function ResetPage() {
         setVerificando(false)
         return
       }
-      const code = query.get('code')
+      const hashDelToken = query.get('token_hash')
+      if (hashDelToken) {
+        setTokenHash(hashDelToken)
+        setEnlaceValido(true)
+        setVerificando(false)
+        return
+      }
       if (!code) {
         setEnlaceValido(false)
         setVerificando(false)
         return
       }
-      const { error: err } = await supabase.auth.exchangeCodeForSession(code)
+      const err = await canjearEnlace(supabase, code)
+      if (err) setMotivoInvalido(err)
       setEnlaceValido(!err)
       setVerificando(false)
     })()
@@ -66,6 +83,13 @@ export default function ResetPage() {
     if (pass.length < 6) { setError('La contraseña debe tener al menos 6 caracteres'); return }
     if (pass !== pass2) { setError('Las contraseñas no coinciden'); return }
     setGuardando(true)
+    // Con token_hash el enlace se verifica aquí. verifyOtp reemplaza cualquier sesión previa por
+    // la del dueño del enlace; si falla, no se toca ninguna contraseña.
+    if (tokenHash && !tokenVerificado.current) {
+      const { error: errToken } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' })
+      if (errToken) { setMotivoInvalido(errToken.message); setEnlaceValido(false); setGuardando(false); return }
+      tokenVerificado.current = true
+    }
     const { error: err } = await supabase.auth.updateUser({ password: pass })
     if (err) { setError(err.message); setGuardando(false); return }
     setListo(true)
@@ -98,7 +122,7 @@ export default function ResetPage() {
               </div>
               <div style={{ fontSize:'14px', fontWeight:'600', color: T.red, marginBottom:'8px' }}>Enlace inválido o vencido</div>
               <div style={{ fontSize:'12px', color: T.muted, lineHeight:1.6, marginBottom:'16px' }}>
-                Los enlaces de recuperación vencen en 1 hora y solo se pueden usar una vez. Pide uno nuevo.
+                Los enlaces de recuperación vencen pronto y solo se pueden usar una vez. Pide uno nuevo y ábrelo enseguida, en el mismo navegador.
                 {motivoInvalido && <><br /><span style={{ fontSize:'11px', opacity:0.7 }}>({motivoInvalido})</span></>}
               </div>
               <Link href="/auth/recuperar" style={{ display:'block', width:'100%', boxSizing:'border-box', background: T.accent, border:'none', borderRadius:'9px', padding:'11px', fontSize:'13px', fontWeight:'700', color: T.card, textDecoration:'none' }}>

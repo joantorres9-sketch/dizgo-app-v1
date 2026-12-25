@@ -33,10 +33,17 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   const supabase = createClient()
   const [menuOpen, setMenuOpen] = useState(false)
   const [saliendo, setSaliendo] = useState(false)
-  const { perfil, cargando, puede, puedePais, enHorario } = usePermisos()
+  const { perfil, cargando, sinSesion, puede, puedePais, enHorario } = usePermisos()
   const { T } = useTema()
 
   useEffect(() => { setMenuOpen(false) }, [pathname])
+
+  // Sin middleware, esta es la única barrera: si Supabase confirma que no hay usuario, se manda
+  // al login en vez de dejar ver el cascarón del dashboard. Usa sinSesion (no !perfil) para no
+  // expulsar a un usuario logueado cuyo perfil falló por un error transitorio.
+  useEffect(() => {
+    if (sinSesion) router.replace('/auth/login')
+  }, [sinSesion, router])
 
   useEffect(() => {
     if (!cargando && perfil && !enHorario) logAccion('sistema', 'fuera_horario')
@@ -77,6 +84,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     ...g,
     items: MODULOS.filter(m => m.grupo === g.key && puede(m.key, 'ver')),
   })).filter(g => g.items.length > 0)
+
+  if (sinSesion) return <div style={{ minHeight: '100vh', background: T.bg }} />
 
   if (!cargando && perfil && !enHorario) {
     return (
