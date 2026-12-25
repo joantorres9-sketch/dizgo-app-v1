@@ -9,7 +9,7 @@ import { corsHeaders } from '../cors'
 
 export const dynamic = 'force-dynamic'
 
-const WA_JOAN = '573206348574'
+const WA_JOAN = '573244044773'
 const METODOS_PAGO = ['Bancolombia', 'Nequi', 'Stripe', 'Por definir']
 
 function esc(s: string) {

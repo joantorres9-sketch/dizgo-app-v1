@@ -32,7 +32,7 @@ function emailAjustesHtml(nombres: string, nota: string, linkAjuste: string, ori
     <tr><td style="text-align:center;padding-top:22px">
       <p style="color:#5A7A9A;font-size:11px;line-height:1.7;margin:0">
         DIZGO — Hallazgo de dinero para tu tienda<br>
-        ¿Dudas? Escríbenos a <a href="mailto:joantorres9@gmail.com" style="color:#5A7A9A">joantorres9@gmail.com</a> · +57 320 634 8574<br>
+        ¿Dudas? Escríbenos a <a href="mailto:joantorres9@gmail.com" style="color:#5A7A9A">joantorres9@gmail.com</a> · +57 324 404 4773<br>
         Recibiste este correo porque hay una solicitud de registro asociada a esta dirección en dizgo.app
       </p>
     </td></tr>

@@ -5,7 +5,7 @@ import { PAISES, paisPorCodigo, formatMoneda } from '@/lib/paises'
 import { useGeoPais } from '@/lib/geo'
 import { useTema } from '@/lib/tema'
 
-const WA_JOAN = '573206348574'
+const WA_JOAN = '573244044773'
 
 const SIMBOLO: Record<string, string> = { COP:'$', USD:'$', MXN:'$', PEN:'S/', CLP:'$', ARS:'$', CRC:'₡', PYG:'₲', VES:'Bs', EUR:'€', GTQ:'Q' }
 
@@ -307,7 +307,7 @@ export default function SimuladorPage() {
                   <form onSubmit={enviarPorWhatsapp} style={{ borderTop:`1px solid ${T.border}`, paddingTop:'14px' }}>
                     <div style={row2}>
                       <div><label style={lbl}>Tu nombre</label><input style={inp} value={nombre} onChange={e=>setNombre(e.target.value)} placeholder="Nombre" required /></div>
-                      <div><label style={lbl}>Tu WhatsApp</label><input style={inp} value={whatsapp} onChange={e=>setWhatsapp(e.target.value)} placeholder="320 634 8574" required /></div>
+                      <div><label style={lbl}>Tu WhatsApp</label><input style={inp} value={whatsapp} onChange={e=>setWhatsapp(e.target.value)} placeholder="300 123 4567" required /></div>
                     </div>
                     <div style={fld}><label style={lbl}>Email (opcional)</label><input style={inp} type="email" value={emailLead} onChange={e=>setEmailLead(e.target.value)} placeholder="tu@correo.com" /></div>
                     <button type="submit" disabled={enviandoContacto}

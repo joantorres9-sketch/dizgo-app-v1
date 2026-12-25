@@ -249,7 +249,7 @@ function RegistroForm() {
                   {PAISES.map(p => <option key={p.code} value={p.tel}>{p.tel}</option>)}
                 </select>
               </div>
-              <div><label style={lbl}>Celular *</label><input style={inp} value={form.celular} onChange={set('celular')} placeholder="320 634 8574" required /></div>
+              <div><label style={lbl}>Celular *</label><input style={inp} value={form.celular} onChange={set('celular')} placeholder="300 123 4567" required /></div>
             </div>
             <div style={fld}><label style={lbl}>Email personal *</label><input style={inp} type="email" value={form.email_personal} onChange={set('email_personal')} placeholder="joantorres9@gmail.com" required /></div>
 
