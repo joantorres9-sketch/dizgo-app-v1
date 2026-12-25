@@ -20,7 +20,11 @@ export default function RecuperarPage() {
     const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/auth/reset`,
     })
-    if (err) { setError(err.message); setLoading(false); return }
+    if (err) {
+      setError(err.status === 429 ? 'Se pidieron demasiados correos seguidos. Espera una hora y vuelve a intentarlo.' : err.message)
+      setLoading(false)
+      return
+    }
     setEnviado(true); setLoading(false)
   }
 
@@ -62,7 +66,7 @@ export default function RecuperarPage() {
               </div>
               <div style={{ fontSize:'14px', fontWeight:'600', color: T.green, marginBottom:'8px' }}>Enlace enviado</div>
               <div style={{ fontSize:'12px', color: T.muted, lineHeight:1.6 }}>
-                Revisa tu bandeja de entrada en <strong style={{ color: T.text }}>{email}</strong>. El enlace vence en 1 hora.
+                Revisa tu bandeja de entrada en <strong style={{ color: T.text }}>{email}</strong>. Ábrelo enseguida, en este mismo navegador: vence en pocos minutos.
               </div>
             </div>
           )}
