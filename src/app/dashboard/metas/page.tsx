@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { traerTodo } from '@/lib/supabase/traerTodo'
 import { CargaMasivaModal, BotonesPlantilla } from '@/components/CargaMasivaModal'
 import { configMetas, type FilaMeta } from '@/lib/plantillasConfig'
 import type { FilaImportada } from '@/lib/plantillasExcel'
@@ -124,8 +125,8 @@ export default function MetasPage() {
       supabase.from('metas').select('*').eq('tenant_id', tid).eq('periodo', periodoKey).single(),
       supabase.from('pedidos').select('estado, pvp, ganancia, cliente_telefono').eq('tenant_id', tid)
         .gte('fecha_pedido', iniMes).lte('fecha_pedido', finMes+'T23:59:59'),
-      supabase.from('pedidos').select('cliente_telefono, estado').eq('tenant_id', tid)
-        .gte('fecha_pedido', ini3m).lte('fecha_pedido', finMes+'T23:59:59'),
+      traerTodo((desde, hasta) => supabase.from('pedidos').select('cliente_telefono, estado').eq('tenant_id', tid)
+        .gte('fecha_pedido', ini3m).lte('fecha_pedido', finMes+'T23:59:59').order('id').range(desde, hasta)),
       supabase.from('costos_fijos').select('total').eq('tenant_id', tid).eq('periodo', periodoKey).eq('activo', true),
       supabase.from('pauta').select('inversion, resultados, cpa').eq('tenant_id', tid)
         .gte('fecha', iniMes).lte('fecha', finMes),

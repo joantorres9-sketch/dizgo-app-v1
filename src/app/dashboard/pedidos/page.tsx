@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { traerTodo } from '@/lib/supabase/traerTodo'
 import { inicializarPaisTenant } from '@/lib/paises'
 import { CargaMasivaModal, BotonesPlantilla } from '@/components/CargaMasivaModal'
 import { configPedidosDropi, configPedidos, configPedidosShopify, type FilaPedidoDropi, type FilaPedido, type FilaPedidoShopify } from '@/lib/plantillasConfig'
@@ -697,10 +698,10 @@ export default function PedidosPage() {
     setLoading(true)
     setTenantId(tid)
     const [{data}, {data:tenant}] = await Promise.all([
-      supabase.from('pedidos').select('*')
+      traerTodo((desde, hasta) => supabase.from('pedidos').select('*')
         .eq('tenant_id',tid)
-        .order('created_at',{ascending:false})
-        .limit(3000),
+        .order('created_at',{ascending:false}).order('id')
+        .range(desde, hasta)),
       supabase.from('tenants').select('pais').eq('id',tid).single(),
     ])
     inicializarPaisTenant(tenant?.pais)
@@ -1005,7 +1006,7 @@ export default function PedidosPage() {
   // en Centro de Mando, P&G y Embudo.
   async function confirmarImportPedidosShopify() {
     if (!previewShopify || !tenantId) return
-    const { data: existentes } = await supabase.from('pedidos').select('shopify_id').eq('tenant_id', tenantId).not('shopify_id', 'is', null)
+    const { data: existentes } = await traerTodo((desde, hasta) => supabase.from('pedidos').select('shopify_id').eq('tenant_id', tenantId).not('shopify_id', 'is', null).order('id').range(desde, hasta))
     const idsExistentes = new Set((existentes || []).map(p => String(p.shopify_id)))
 
     const { data: prods } = await supabase.from('productos').select('id,nombre,sku').eq('tenant_id', tenantId)

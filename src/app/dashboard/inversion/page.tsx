@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { traerTodo } from '@/lib/supabase/traerTodo'
 import { CargaMasivaModal, BotonesPlantilla } from '@/components/CargaMasivaModal'
 import { configInversionActivos, type FilaInversionActivo } from '@/lib/plantillasConfig'
 import type { FilaImportada } from '@/lib/plantillasExcel'
@@ -173,8 +174,8 @@ export default function InversionPage() {
       supabase.from('inversiones_capital').select('*').eq('tenant_id', tid).eq('activo', true),
       supabase.from('inversiones_socios').select('*').eq('tenant_id', tid).eq('activo', true),
       supabase.from('inversiones_creditos').select('*').eq('tenant_id', tid).order('created_at', { ascending:false }),
-      supabase.from('pedidos').select('estado, ganancia, pvp').eq('tenant_id', tid)
-        .gte('fecha_pedido', ini3m).lte('fecha_pedido', finMes+'T23:59:59'),
+      traerTodo((desde, hasta) => supabase.from('pedidos').select('estado, ganancia, pvp').eq('tenant_id', tid)
+        .gte('fecha_pedido', ini3m).lte('fecha_pedido', finMes+'T23:59:59').order('id').range(desde, hasta)),
       supabase.from('pedidos').select('estado').eq('tenant_id', tid)
         .gte('fecha_pedido', iniMes).lte('fecha_pedido', finMes+'T23:59:59'),
       supabase.from('costos_fijos').select('total').eq('tenant_id', tid).eq('periodo', periodo).eq('activo', true),
