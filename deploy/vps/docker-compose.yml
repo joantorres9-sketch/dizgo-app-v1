@@ -1,0 +1,20 @@
+# Va en el servidor en /opt/dizgo-app/, junto a un archivo .env con las claves.
+services:
+  # El nombre NO puede ser "app": el bot ya puede estar usando ese nombre en la misma red.
+  dizgo-app:
+    image: ghcr.io/joantorres9-sketch/dizgo-app:latest
+    container_name: dizgo-app
+    restart: unless-stopped
+    env_file: .env
+    mem_limit: 512m
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - n8n_default
+
+# Red que ya existe, donde vive Caddy. No publica puertos propios.
+networks:
+  n8n_default:
+    external: true

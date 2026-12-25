@@ -1,0 +1,18 @@
+# Todo lo que NO debe entrar a la imagen (en especial claves y datos)
+.git
+.github
+.claude
+.next
+node_modules
+deploy
+.env*
+*.log
+*.md
+*.xlsx
+*.sh
+*.sql
+*.ico
+*.tsbuildinfo
+inventario_vps.txt
+brand/
+Formatos_ejemplo/

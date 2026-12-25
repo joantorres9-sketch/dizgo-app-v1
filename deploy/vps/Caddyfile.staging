@@ -1,0 +1,7 @@
+
+# >>> DIZGO app (prueba)
+staging.dizgo.app {
+	encode gzip
+	reverse_proxy dizgo-app:3000
+}
+# <<< DIZGO app
