@@ -30,6 +30,10 @@ const VENTANA_DESCARGAS_MIN = 15
 interface ContextoPermisos {
   perfil: PerfilAcceso | null
   cargando: boolean
+  // true solo cuando Supabase confirmó que NO hay usuario autenticado. No es lo mismo que
+  // perfil === null: un perfil puede faltar por un error transitorio con el usuario logueado, y
+  // ahí NO se debe mandar al login.
+  sinSesion: boolean
   puede: (modulo: string, accion: Accion) => boolean
   puedePais: (paisCode: string) => boolean
   enHorario: boolean
@@ -47,11 +51,13 @@ export function PermisosProvider({ children }: { children: ReactNode }) {
   const supabase = createClient()
   const [perfil, setPerfil] = useState<PerfilAcceso | null>(null)
   const [cargando, setCargando] = useState(true)
+  const [sinSesion, setSinSesion] = useState(false)
 
   const cargar = useCallback(async () => {
     setCargando(true)
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) { setPerfil(null); setCargando(false); return }
+    if (!user) { setPerfil(null); setSinSesion(true); setCargando(false); return }
+    setSinSesion(false)
     // Un error transitorio de Supabase (ej. 503 momentáneo) no debe dejar al usuario sin ver
     // ningún módulo hasta que cierre sesión -- se reintenta una vez antes de rendirse. Solo una
     // ausencia real de perfil (fila que de verdad no existe, sin error) limpia perfil a null.
@@ -110,7 +116,7 @@ export function PermisosProvider({ children }: { children: ReactNode }) {
   const enHorario = perfil ? (perfil.rol === 'owner' || perfil.rol === 'superadmin' || horarioPermiteAhora(perfil.horarioAcceso)) : true
 
   return (
-    <PermisosContext.Provider value={{ perfil, cargando, puede, puedePais, enHorario, recargar: cargar }}>
+    <PermisosContext.Provider value={{ perfil, cargando, sinSesion, puede, puedePais, enHorario, recargar: cargar }}>
       {children}
     </PermisosContext.Provider>
   )
