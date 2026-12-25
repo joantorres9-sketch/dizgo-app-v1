@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { canjearEnlace } from '@/lib/supabase/canjearEnlace'
 import { useTema } from '@/lib/tema'
 
 // Destino del enlace "Confirma tu correo" que Supabase manda tras el registro
@@ -16,6 +17,8 @@ import { useTema } from '@/lib/tema'
 // que ese canje abre y se manda a la persona a "solicitud en revisión" / login.
 export default function CallbackPage() {
   const { T } = useTema()
+  // Se lee antes de crear el cliente, que borra ?code= de la URL al canjearlo.
+  const [code] = useState(() => typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('code'))
   const supabase = createClient()
   const [verificando, setVerificando] = useState(true)
   const [ok, setOk] = useState(false)
@@ -31,10 +34,9 @@ export default function CallbackPage() {
         setVerificando(false)
         return
       }
-      const code = query.get('code')
       if (!code) { setVerificando(false); return }
-      const { error: err } = await supabase.auth.exchangeCodeForSession(code)
-      if (err) { setMotivo(err.message); setVerificando(false); return }
+      const err = await canjearEnlace(supabase, code)
+      if (err) { setMotivo(err); setVerificando(false); return }
       await supabase.auth.signOut()
       setOk(true)
       setVerificando(false)
