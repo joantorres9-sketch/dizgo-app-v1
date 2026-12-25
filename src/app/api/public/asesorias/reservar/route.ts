@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/apiAuth'
 import {
   SERVICIOS, TEMAS, DIAS_HORIZONTE, ESTADOS_ACTIVOS, cupoDisponible, formatoColombia,
-  enlaceGoogleCalendar, soloDigitos, type ServicioKey,
+  enlaceGoogleCalendar, precioEnCop, soloDigitos, type ServicioKey,
 } from '@/lib/asesorias'
+import { obtenerTasas } from '@/lib/tasasServidor'
 import { corsHeaders } from '../cors'
 
 export const dynamic = 'force-dynamic'
@@ -73,9 +74,15 @@ export async function POST(req: NextRequest) {
 
     const ini = new Date(inicio)
     const fin = new Date(ini.getTime() + svc.duracionMin * 60000)
+    // El precio es fijo en dólares; se guarda el equivalente en pesos con la tasa del día de la reserva.
+    let precioCop: number | null = null
+    if (svc.precioUsd) {
+      const tasas = await obtenerTasas().catch(() => null)
+      precioCop = precioEnCop(svc.precioUsd, tasas?.rates.COP)
+    }
     const fila = {
       servicio: svc.key, tema: temaOk?.label || null,
-      inicio: ini.toISOString(), fin: fin.toISOString(), duracion_min: svc.duracionMin, precio_cop: svc.precioCop,
+      inicio: ini.toISOString(), fin: fin.toISOString(), duracion_min: svc.duracionMin, precio_cop: precioCop,
       nombre: nom, whatsapp: wa, email: mail || null,
       pais: String(pais || '').slice(0, 60) || null, zona_horaria: String(zona_horaria || '').slice(0, 60) || null,
       reto: String(reto || '').trim().slice(0, 1500) || null,
@@ -105,7 +112,7 @@ export async function POST(req: NextRequest) {
     } catch (e) { console.error('No se pudo registrar la asesoría en el CRM:', e) }
 
     const cuando = formatoColombia(ini.toISOString())
-    const precioTxt = svc.precioCop ? `$${svc.precioCop.toLocaleString('es-CO')} COP` : 'Cotización'
+    const precioTxt = precioCop ? `USD ${svc.precioUsd} ($${precioCop.toLocaleString('es-CO')} COP)` : 'Cotización'
     const detalleCal = `Sesión DIZGO con Joan Torres (${svc.nombre}). Código ${codigo}. El enlace de Microsoft Teams llega por WhatsApp al confirmar.`
     const gcal = enlaceGoogleCalendar(`DIZGO · ${svc.nombre}`, ini.toISOString(), svc.duracionMin, detalleCal)
 

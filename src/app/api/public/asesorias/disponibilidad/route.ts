@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
 
     const ocupados = (data || []).map(r => ({ inicio: new Date(r.inicio), fin: new Date(r.fin) }))
     const cupos = generarCupos(servicio, ocupados)
-    const servicios = Object.values(SERVICIOS).map(s => ({ key: s.key, nombre: s.nombre, duracionMin: s.duracionMin, precioCop: s.precioCop }))
+    const servicios = Object.values(SERVICIOS).map(s => ({ key: s.key, nombre: s.nombre, duracionMin: s.duracionMin, precioUsd: s.precioUsd }))
 
     return NextResponse.json(
       { servicio, zona: 'America/Bogota', cupos, servicios, temas: TEMAS },

@@ -14,27 +14,35 @@ export interface ServicioAsesoria {
   key: ServicioKey
   nombre: string
   duracionMin: number
-  precioCop: number | null // null = se cotiza según alcance
+  precioUsd: number | null // precio fijo en dólares; null = se cotiza según alcance
   descripcion: string
   interesCrm: 'mentoria' | 'consultoria'
 }
 
 export const SERVICIOS: Record<ServicioKey, ServicioAsesoria> = {
   diagnostico: {
-    key: 'diagnostico', nombre: 'Diagnóstico Express', duracionMin: 60, precioCop: 250000,
+    key: 'diagnostico', nombre: 'Diagnóstico Express', duracionMin: 60, precioUsd: 75,
     descripcion: 'Sesión de 60 min: costos, KPIs, punto de equilibrio y fuga de pedidos.',
     interesCrm: 'consultoria',
   },
   mentoria: {
-    key: 'mentoria', nombre: 'Mentoría Premium — 4 Semanas', duracionMin: 60, precioCop: 1200000,
+    key: 'mentoria', nombre: 'Mentoría Premium — 4 Semanas', duracionMin: 60, precioUsd: 350,
     descripcion: 'Primera de 4 sesiones semanales. Las siguientes se acuerdan en la primera sesión.',
     interesCrm: 'mentoria',
   },
   empresarial: {
-    key: 'empresarial', nombre: 'Consultoría Empresarial — Llamada de alcance', duracionMin: 30, precioCop: null,
+    key: 'empresarial', nombre: 'Consultoría Empresarial — Llamada de alcance', duracionMin: 30, precioUsd: null,
     descripcion: 'Llamada de 30 min para entender el alcance y enviarte la cotización.',
     interesCrm: 'consultoria',
   },
+}
+
+// Pesos por dólar si el proveedor de tasas no responde (diciembre de 2026).
+export const COP_POR_USD_RESPALDO = 3420
+
+// Equivalente en pesos con la tasa del día, redondeado a la centena igual que en la web.
+export function precioEnCop(precioUsd: number, copPorUsd?: number): number {
+  return Math.round(precioUsd * (copPorUsd || COP_POR_USD_RESPALDO) / 100) * 100
 }
 
 // Temas de la sesión, alineados con los módulos reales de la app (src/lib/modulos.ts) para que
